@@ -1,4 +1,4 @@
-import { CreateFarmDTO } from '@dtos/farm.dto';
+import { CreateFarmDTO, UpdateFarmDTO } from '@dtos/farm.dto';
 import { database } from '@env';
 import { FarmRepository } from '../../interfaces/farm-repository.interface';
 import _ from 'lodash';
@@ -29,6 +29,19 @@ export class SQLiteFarmRepository implements FarmRepository {
     }
 
     async getById(id: number) {
+        return database.findById('Farm', id);
+    }
+
+    async update(id: number, farmData: Partial<UpdateFarmDTO>) {
+        const immutableFields = ['id', 'createdAt', 'deletedAt'];
+        const updateData = _.omit(farmData, immutableFields);
+
+        const updatedCount = await database.update('Farm', updateData, { where: { id } });
+
+        if (updatedCount === 0) {
+            return null;
+        }
+
         return database.findById('Farm', id);
     }
 

@@ -1,4 +1,4 @@
-import { CreateFarmDTO } from '@dtos/farm.dto';
+import { CreateFarmDTO, UpdateFarmDTO } from '@dtos/farm.dto';
 import { dependencies } from '@env';
 import { InMemoryDatabase } from '../../config/database/InMemoryDatabase.adapter';
 import { FarmRepository } from '../../interfaces/farm-repository.interface';
@@ -30,6 +30,19 @@ export class InMemoryFarmRepository implements FarmRepository {
 
     getById(id: number) {
         return database.findById('Farm', id);
+    }
+
+    async update(id: number, farmData: Partial<UpdateFarmDTO>) {
+        const farm = await database.findById('Farm', id);
+        if (!farm) {
+            return null;
+        }
+
+        const immutableFields = ['id', 'createdAt', 'deletedAt'];
+        const updateData = _.omit(farmData, immutableFields);
+
+        const updatedFarm = Object.assign(farm, updateData);
+        return updatedFarm;
     }
 
     getCrops(farmId: number) {
