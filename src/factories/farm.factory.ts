@@ -3,6 +3,8 @@ import { SQLiteFarmRepository } from "@repositories/farm/sqlite-farm.repository"
 import { CreateFarmCropUseCase } from "@useCases/farm/create-farm-crop.use-case";
 import { CreateFarmUseCase } from "@useCases/farm/create-farm.use-case";
 import { GetFarmUseCase } from "@useCases/farm/get-farm.use-case";
+import { UpdateFarmUseCase } from "@useCases/farm/update-farm.use-case";
+import { UpdateFarmController } from "@controllers/farm/update-farm.controller";
 
 export const makeCreateFarmUseCase = () => {
     const cropRepository = new SQLiteCropRepository();
@@ -25,4 +27,17 @@ export const makeCreateFarmCropUseCase = () => {
     const cropsRepository = new SQLiteCropRepository();
 
     return new CreateFarmCropUseCase(repository, cropsRepository);
+}
+
+export const makeUpdateFarmUseCase = () => {
+    const cropRepository = new SQLiteCropRepository();
+    const repository = new SQLiteFarmRepository(cropRepository);
+
+    return new UpdateFarmUseCase(repository);
+}
+
+export const makeUpdateFarmController = () => {
+    const updateFarmUseCase = makeUpdateFarmUseCase();
+
+    return new UpdateFarmController(updateFarmUseCase);
 }
